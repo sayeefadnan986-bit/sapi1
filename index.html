@@ -89,4 +89,5 @@ async function sendMessage(){if(isLoading)return;const text=userInput.value.trim
 document.getElementById('newChat').addEventListener('click',newChat);sendBtn.addEventListener('click',sendMessage);userInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendMessage()}});userInput.addEventListener('input',()=>{userInput.style.height='46px';userInput.style.height=Math.min(userInput.scrollHeight,130)+'px'});document.querySelectorAll('.suggestion').forEach(button=>button.addEventListener('click',()=>{userInput.value=button.textContent;sendMessage()}));
 </script>
 </body>
+  <footer>Created by Sayeef Adnan.</footer>
 </html>
