@@ -1,362 +1,92 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI ChatBot</title>
-
-<style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #0f172a;
-    color: white;
-}
-
-.app {
-    max-width: 900px;
-    margin: auto;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    background: #111827;
-}
-
-.header {
-    padding: 16px;
-    background: #1e293b;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #334155;
-}
-
-.header h2 {
-    color: #38bdf8;
-}
-
-button {
-    cursor: pointer;
-    border: none;
-    border-radius: 10px;
-    color: white;
-}
-
-.new-chat {
-    background: #334155;
-    padding: 10px 14px;
-}
-
-.chat-box {
-    flex: 1;
-    overflow-y: auto;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-.welcome {
-    margin: auto;
-    text-align: center;
-    color: #94a3b8;
-}
-
-.welcome h1 {
-    color: #38bdf8;
-    margin-bottom: 12px;
-}
-
-.message {
-    max-width: 85%;
-    padding: 13px 16px;
-    border-radius: 14px;
-    line-height: 1.7;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.user {
-    align-self: flex-end;
-    background: #2563eb;
-}
-
-.ai {
-    align-self: flex-start;
-    background: #1e293b;
-    border: 1px solid #334155;
-}
-
-.input-area {
-    display: flex;
-    gap: 10px;
-    padding: 14px;
-    background: #1e293b;
-}
-
-textarea {
-    flex: 1;
-    resize: none;
-    height: 52px;
-    max-height: 140px;
-    padding: 14px;
-    background: #0f172a;
-    color: white;
-    border: 1px solid #475569;
-    border-radius: 12px;
-    outline: none;
-    font-size: 15px;
-}
-
-.send {
-    width: 55px;
-    font-size: 22px;
-    background: #0284c7;
-}
-
-.send:disabled {
-    opacity: .5;
-}
-
-.status {
-    font-size: 12px;
-    padding: 5px 14px;
-    color: #94a3b8;
-    background: #0f172a;
-}
-
-@media(max-width:600px) {
-    .message {
-        max-width: 95%;
-    }
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#090b14" />
+  <title>NOVA AI — Premium Chat</title>
+  <style>
+    :root { --bg:#090b14; --panel:#111522; --glass:rgba(17,21,34,.78); --line:rgba(255,255,255,.09); --text:#f7f8ff; --muted:#999db0; --accent:#8b5cf6; --cyan:#22d3ee; --danger:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100dvh; overflow:hidden; font-family:Inter,"Segoe UI",Arial,sans-serif; color:var(--text); background:radial-gradient(circle at 15% 10%,rgba(139,92,246,.17),transparent 32%),radial-gradient(circle at 90% 85%,rgba(34,211,238,.10),transparent 28%),var(--bg); }
+    body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.22; background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px); background-size:34px 34px; mask-image:linear-gradient(to bottom,#000,transparent); }
+    button,input,textarea { font:inherit; }
+    button { cursor:pointer; }
+    .shell { width:min(1180px,100%); height:100dvh; margin:auto; display:grid; grid-template-columns:220px minmax(0,1fr); }
+    .sidebar { position:relative; z-index:2; margin:12px 0 12px 12px; border:1px solid var(--line); border-radius:22px 0 0 22px; background:var(--glass); backdrop-filter:blur(22px); padding:16px 12px; display:flex; flex-direction:column; }
+    .brand { display:flex; align-items:center; gap:10px; padding:8px 8px 18px; font-weight:800; letter-spacing:.3px; }
+    .brand-mark { width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--cyan));box-shadow:0 8px 24px rgba(139,92,246,.28); }
+    .new-chat { border:1px solid var(--line); border-radius:12px; padding:12px; color:white; background:linear-gradient(135deg,rgba(139,92,246,.88),rgba(92,92,246,.75)); box-shadow:0 10px 24px rgba(139,92,246,.14); transition:.25s; }
+    .new-chat:hover { transform:translateY(-2px); box-shadow:0 14px 30px rgba(139,92,246,.24); }
+    .side-note { margin-top:auto; padding:12px; border-radius:12px; color:var(--muted); font-size:12px; line-height:1.6; background:rgba(255,255,255,.025); }
+    .main { min-width:0; margin:12px 12px 12px 0; border:1px solid var(--line); border-radius:0 22px 22px 0; background:rgba(10,12,21,.72); backdrop-filter:blur(24px); display:flex; flex-direction:column; overflow:hidden; }
+    .topbar { height:70px; flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px; border-bottom:1px solid var(--line); }
+    .model-wrap { min-width:0; display:flex; align-items:center; gap:8px; }
+    .model-label { color:var(--muted); font-size:12px; white-space:nowrap; }
+    .model-input { width:min(290px,45vw); height:42px; border:1px solid var(--line); border-radius:11px; outline:none; color:white; background:rgba(255,255,255,.045); padding:0 12px; transition:.2s; }
+    .model-input:focus { border-color:rgba(139,92,246,.75); box-shadow:0 0 0 3px rgba(139,92,246,.12); }
+    .status { display:flex; align-items:center; gap:7px; color:#b9bdcb; font-size:12px; white-space:nowrap; }
+    .status-dot { width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399; }
+    .chat { flex:1; min-height:0; overflow-y:auto; padding:28px clamp(18px,5vw,58px); scroll-behavior:smooth; }
+    .chat::-webkit-scrollbar { width:7px; }.chat::-webkit-scrollbar-thumb { background:#252a3a;border-radius:20px; }
+    .welcome { min-height:78%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; animation:rise .7s ease both; }
+    .orb { width:76px;height:76px;border-radius:24px;display:grid;place-items:center;font-size:34px;margin-bottom:18px;background:linear-gradient(145deg,rgba(139,92,246,.95),rgba(34,211,238,.75));box-shadow:0 20px 50px rgba(139,92,246,.25);animation:float 4s ease-in-out infinite; }
+    .welcome h1 { margin:0 0 8px;font-size:clamp(28px,5vw,44px);letter-spacing:-1.5px; }
+    .welcome p { margin:0;max-width:520px;color:var(--muted);line-height:1.7; }
+    .suggestions { display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px; }
+    .suggestion { border:1px solid var(--line);border-radius:999px;color:#cfd2df;background:rgba(255,255,255,.035);padding:9px 13px;font-size:13px;transition:.2s; }
+    .suggestion:hover { border-color:rgba(139,92,246,.55);transform:translateY(-2px); }
+    .message-row { display:flex; gap:10px; margin:0 0 16px; animation:messageIn .36s cubic-bezier(.2,.8,.2,1) both; }
+    .message-row.user { justify-content:flex-end; }.message-row.assistant { justify-content:flex-start; }
+    .avatar { width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:15px;margin-top:3px; }
+    .assistant .avatar { background:linear-gradient(135deg,var(--accent),var(--cyan)); }.user .avatar { background:#30364a; }
+    .bubble { max-width:min(720px,78%); padding:13px 15px; border:1px solid var(--line); border-radius:16px; line-height:1.72; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .assistant .bubble { background:rgba(21,25,39,.92);border-top-left-radius:5px; }.user .bubble { background:linear-gradient(135deg,#6156d9,#4f46a6);border-top-right-radius:5px;box-shadow:0 10px 28px rgba(79,70,166,.16); }
+    .typing { display:flex;gap:5px;padding:15px 16px; }.typing i { width:7px;height:7px;border-radius:50%;background:#aeb2c4;animation:bounce 1.1s infinite; }.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+    .composer-wrap { flex:none;padding:12px clamp(12px,3vw,20px) 16px;background:linear-gradient(to top,rgba(10,12,21,.95),rgba(10,12,21,.2)); }
+    .composer { max-width:900px;margin:auto;display:flex;align-items:flex-end;gap:8px;padding:7px;border:1px solid var(--line);border-radius:17px;background:rgba(21,24,38,.92);box-shadow:0 16px 42px rgba(0,0,0,.26);transition:.2s; }
+    .composer:focus-within { border-color:rgba(139,92,246,.58);box-shadow:0 16px 42px rgba(0,0,0,.26),0 0 0 3px rgba(139,92,246,.08); }
+    textarea { flex:1;min-width:0;height:46px;max-height:130px;resize:none;border:0;outline:0;color:white;background:transparent;padding:12px 10px;line-height:22px; }
+    textarea::placeholder { color:#777c91; }.send { width:46px;height:46px;flex:none;border:0;border-radius:12px;color:white;background:linear-gradient(135deg,var(--accent),#6366f1);box-shadow:0 8px 22px rgba(139,92,246,.25);transition:.2s; }.send:hover:not(:disabled){transform:translateY(-2px) scale(1.02)}.send:disabled{opacity:.45;cursor:not-allowed}
+    .error { border-color:rgba(251,113,133,.32); }
+    @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}@keyframes messageIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}@keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+    @media(max-width:720px){.shell{grid-template-columns:1fr}.sidebar{display:none}.main{margin:0;border-radius:0;border:0}.topbar{height:auto;min-height:66px;padding:10px 12px}.model-label{display:none}.model-input{width:210px}.status span:last-child{display:none}.chat{padding:18px 12px}.bubble{max-width:82%}.composer-wrap{padding:8px}.welcome{min-height:74%}}
+  </style>
 </head>
-
 <body>
-
-<div class="app">
-
-    <div class="header">
-        <h2>🤖 My AI</h2>
-        <button class="new-chat" onclick="newChat()">
-            ＋ New Chat
-        </button>
-    </div>
-
-    <div class="chat-box" id="chatBox">
-        <div class="welcome">
-            <h1>কেমন আছেন? 👋</h1>
-            <p>আমি আপনার AI Assistant। আমাকে যেকোনো প্রশ্ন করুন।</p>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">✦</div><span>NOVA AI</span></div>
+      <button class="new-chat" id="newChat">＋ New Chat</button>
+      <div class="side-note">Premium AI workspace<br />Secured API connection</div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="model-wrap"><span class="model-label">Model</span><input id="modelInput" class="model-input" value="openrouter/auto" aria-label="AI model name" spellcheck="false" /></div>
+        <div class="status"><i class="status-dot" id="statusDot"></i><span id="statusText">সর্বোচ্চ প্রস্তুত</span></div>
+      </header>
+      <section class="chat" id="chatBox">
+        <div class="welcome" id="welcome">
+          <div class="orb">✦</div>
+          <h1>কেমন আছেন? 👋</h1>
+          <p>আপনার প্রিমিয়াম AI অ্যাসিস্ট্যান্ট প্রস্তুত। উপরে যেকোনো OpenRouter model name লিখতে পারবেন।</p>
+          <div class="suggestions"><button class="suggestion">বাংলায় একটি গল্প লিখুন</button><button class="suggestion">কোনো code explain করুন</button><button class="suggestion">একটি travel plan দিন</button></div>
         </div>
-    </div>
-
-    <div class="status" id="status">
-        Ready • AI Assistant
-    </div>
-
-    <div class="input-area">
-        <textarea
-            id="userInput"
-            placeholder="আপনার মেসেজ লিখুন..."
-        ></textarea>
-
-        <button class="send" id="sendBtn" onclick="sendMessage()">
-            ➤
-        </button>
-    </div>
-
-</div>
-
+      </section>
+      <div class="composer-wrap"><div class="composer"><textarea id="userInput" rows="1" placeholder="আপনার মেসেজ লিখুন..."></textarea><button class="send" id="sendBtn" aria-label="Send message">➤</button></div></div>
+    </main>
+  </div>
 <script>
-
-// ========================================
-// OPENROUTER CONFIGURATION
-// ========================================
-
-// এখানে নিজের নতুন API Key বসাবে
-const API_KEY = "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";
-
-// AI Model ID
-const MODEL = "openrouter/auto";
-
-// ========================================
-
-const chatBox = document.getElementById("chatBox");
-const userInput = document.getElementById("userInput");
-const sendBtn = document.getElementById("sendBtn");
-const statusText = document.getElementById("status");
-
-let messages = [];
-let isLoading = false;
-
-// Add Message
-function addMessage(text, sender) {
-
-    const welcome = document.querySelector(".welcome");
-
-    if (welcome) {
-        welcome.remove();
-    }
-
-    const div = document.createElement("div");
-
-    div.className = "message " + sender;
-    div.textContent = text;
-
-    chatBox.appendChild(div);
-
-    chatBox.scrollTop = chatBox.scrollHeight;
-
-    return div;
-}
-
-// New Chat
-function newChat() {
-
-    if (isLoading) return;
-
-    messages = [];
-
-    chatBox.innerHTML = `
-        <div class="welcome">
-            <h1>নতুন Chat 👋</h1>
-            <p>আপনার প্রশ্ন লিখুন।</p>
-        </div>
-    `;
-
-    statusText.innerText = "New Chat Started";
-}
-
-// Send Message
-async function sendMessage() {
-
-    if (isLoading) return;
-
-    const text = userInput.value.trim();
-
-    if (!text) return;
-
-    if (!API_KEY || API_KEY === "YOUR_NEW_OPENROUTER_API_KEY") {
-        alert("কোডের ভিতরে API Key বসাও!");
-        return;
-    }
-
-    userInput.value = "";
-
-    addMessage(text, "user");
-
-    messages.push({
-        role: "user",
-        content: text
-    });
-
-    isLoading = true;
-    sendBtn.disabled = true;
-
-    statusText.innerText = "AI উত্তর তৈরি করছে...";
-
-    const loading = addMessage("⏳ চিন্তা করছি...", "ai");
-
-    try {
-
-        const response = await fetch(
-            "https://openrouter.ai/api/v1/chat/completions",
-            {
-                method: "POST",
-
-                headers: {
-                    "Authorization": "Bearer " + API_KEY,
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-
-                    model: MODEL,
-
-                    messages: [
-                        {
-                            role: "system",
-                            content:
-                                "You are a helpful AI assistant. " +
-                                "Respond in Bengali when the user speaks Bengali. " +
-                                "Give clear, friendly and accurate answers."
-                        },
-                        ...messages
-                    ],
-
-                    temperature: 0.7,
-                    max_tokens: 2000
-
-                })
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-
-            const error = data?.error?.message ||
-                "API Request Failed";
-
-            throw new Error(
-                response.status + ": " + error
-            );
-        }
-
-        const reply =
-            data?.choices?.[0]?.message?.content;
-
-        if (!reply) {
-            throw new Error("AI উত্তর পাওয়া যায়নি");
-        }
-
-        loading.textContent = reply;
-
-        messages.push({
-            role: "assistant",
-            content: reply
-        });
-
-        statusText.innerText = "Response Received ✓";
-
-    } catch (error) {
-
-        loading.textContent = "❌ " + error.message;
-
-        statusText.innerText = "Request Failed";
-
-        messages.pop();
-
-    } finally {
-
-        isLoading = false;
-        sendBtn.disabled = false;
-
-        chatBox.scrollTop = chatBox.scrollHeight;
-
-        userInput.focus();
-    }
-}
-
-// Enter to Send
-userInput.addEventListener("keydown", function(e) {
-
-    if (e.key === "Enter" && !e.shiftKey) {
-
-        e.preventDefault();
-
-        sendMessage();
-    }
-});
-
+const chatBox=document.getElementById('chatBox'),userInput=document.getElementById('userInput'),sendBtn=document.getElementById('sendBtn'),modelInput=document.getElementById('modelInput'),statusText=document.getElementById('statusText'),statusDot=document.getElementById('statusDot');
+let messages=[],isLoading=false;
+const savedModel=localStorage.getItem('nova_model');if(savedModel)modelInput.value=savedModel;
+modelInput.addEventListener('change',()=>{localStorage.setItem('nova_model',modelInput.value.trim()||'openrouter/auto')});
+function setStatus(text,working=false){statusText.textContent=text;statusDot.style.background=working?'#fbbf24':'#34d399';statusDot.style.boxShadow=working?'0 0 12px #fbbf24':'0 0 12px #34d399'}
+function addMessage(text,sender){document.getElementById('welcome')?.remove();const row=document.createElement('div');row.className='message-row '+sender;const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=sender==='user'?'YOU':'✦';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.append(avatar,bubble);chatBox.appendChild(row);chatBox.scrollTop=chatBox.scrollHeight;return bubble}
+function newChat(){if(isLoading)return;messages=[];chatBox.innerHTML='<div class="welcome" id="welcome"><div class="orb">✦</div><h1>নতুন Chat ✨</h1><p>একটি নতুন প্রশ্ন লিখুন বা model পরিবর্তন করুন।</p></div>';setStatus('নতুন chat প্রস্তুত');userInput.focus()}
+function addTyping(){const row=document.createElement('div');row.className='message-row assistant';row.innerHTML='<div class="avatar">✦</div><div class="bubble typing"><i></i><i></i><i></i></div>';chatBox.appendChild(row);chatBox.scrollTop=chatBox.scrollHeight;return row}
+async function sendMessage(){if(isLoading)return;const text=userInput.value.trim();if(!text)return;const model=modelInput.value.trim()||'openrouter/auto';localStorage.setItem('nova_model',model);userInput.value='';userInput.style.height='46px';addMessage(text,'user');messages.push({role:'user',content:text});isLoading=true;sendBtn.disabled=true;setStatus('উত্তর তৈরি হচ্ছে...',true);const typing=addTyping();try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'system',content:'You are NOVA, a helpful premium AI assistant. Respond in Bengali when the user speaks Bengali. Be clear, accurate, friendly, and concise unless detail is requested.'},...messages],temperature:.7,max_tokens:2000})});const data=await res.json();if(!res.ok)throw new Error(data.error?.message||data.error||('Request failed: '+res.status));const reply=data?.choices?.[0]?.message?.content;if(!reply)throw new Error('AI থেকে কোনো উত্তর পাওয়া যায়নি');typing.remove();addMessage(reply,'assistant');messages.push({role:'assistant',content:reply});setStatus('উত্তর সম্পন্ন ✓')}catch(error){typing.remove();const bubble=addMessage('❌ '+error.message,'assistant');bubble.classList.add('error');setStatus('সংযোগে সমস্যা');}finally{isLoading=false;sendBtn.disabled=false;chatBox.scrollTop=chatBox.scrollHeight;userInput.focus()}}
+document.getElementById('newChat').addEventListener('click',newChat);sendBtn.addEventListener('click',sendMessage);userInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendMessage()}});userInput.addEventListener('input',()=>{userInput.style.height='46px';userInput.style.height=Math.min(userInput.scrollHeight,130)+'px'});document.querySelectorAll('.suggestion').forEach(button=>button.addEventListener('click',()=>{userInput.value=button.textContent;sendMessage()}));
 </script>
-
 </body>
 </html>
